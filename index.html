@@ -116,6 +116,7 @@
           document.querySelector("#unity-progress-bar-full").style.width = 100 * progress + "%";
               }).then((unityInstance) => {
                 window.unityInstance = unityInstance;
+                (function(){var f=function(){try{unityInstance.Module.FS.syncfs(false,function(){});}catch(e){}};document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')f();});window.addEventListener('pagehide',f);window.addEventListener('beforeunload',f);})();
                 document.querySelector("#unity-loading-bar").style.display = "none";
                 document.querySelector("#unity-fullscreen-button").onclick = () => {
                   unityInstance.SetFullscreen(1);
@@ -129,5 +130,5 @@
       document.body.appendChild(script);
 
     </script>
-  <script>['gesturestart','gesturechange','gestureend'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault();},{passive:false});});document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault();},{passive:false});</script></body>
+  <script>['gesturestart','gesturechange','gestureend'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault();},{passive:false});});document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault();},{passive:false});</script><style id="yacho-rotate-note">#yacho-rotate{display:none;position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:99;padding:10px 40px 10px 14px;background:rgba(20,40,32,.92);color:#f3ecd8;font:14px/1.4 sans-serif;border-radius:8px;pointer-events:auto;text-align:center}@media (orientation:portrait){#yacho-rotate{display:block}}#yacho-rotate b{position:absolute;right:6px;top:2px;font-size:26px;padding:4px 10px;cursor:pointer}</style><div id="yacho-rotate">横向きでご覧ください（スマホを横にすると遊びやすくなります）<br><small>Best viewed in landscape ／ 请横屏游玩</small><b onclick="this.parentNode.remove()">×</b></div></body>
 </html>
