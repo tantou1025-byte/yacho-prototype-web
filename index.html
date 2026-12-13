@@ -104,8 +104,7 @@
 
       } else {
         // Desktop style: Render the game canvas in a window that can be maximized to fullscreen:
-        canvas.style.width = "960px";
-        canvas.style.height = "600px";
+        function yachoFit(){var fw=window.innerWidth,fh=window.innerHeight-44;var w=Math.max(320,Math.min(fw,fh*1.6));canvas.style.width=Math.floor(w)+'px';canvas.style.height=Math.floor(w/1.6)+'px';}yachoFit();window.addEventListener('resize',yachoFit);
       }
 
       document.querySelector("#unity-loading-bar").style.display = "block";
