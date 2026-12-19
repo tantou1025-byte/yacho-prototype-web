@@ -248,8 +248,12 @@
   var bar=root.querySelector('.yl-bar>i'), shown=0;
   window.yachoLoader={
     progress:function(p){ if(p>shown){ shown=p; bar.style.transform='scaleX('+Math.min(1,p)+')'; } },
-    done:function(){ bar.style.transform='scaleX(1)'; root.classList.add('yl-out'); setTimeout(function(){ if(root.parentNode) root.parentNode.removeChild(root); },600); }
+    done:function(){ bar.style.transform='scaleX(1)'; root.classList.add('yl-out'); hideT=setTimeout(function(){ root.style.display='none'; },600); },
+    // ゲームの途中の読み込み（フィールドの移動で鳥のデータを待つ間）にも同じ画面を出す（12-19。GameHUD.Travel → YachoLoader.jslib）
+    show:function(){ clearTimeout(hideT); root.style.setProperty('--off',(Math.floor(Math.random()*10)*1.4)+'s'); root.style.display='flex';
+      bar.parentNode.style.visibility='hidden'; void root.offsetWidth; root.classList.remove('yl-out'); }
   };
+  var hideT=0;
 })();
 </script>
 
@@ -297,12 +301,12 @@
       }
 
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/WebBuild.loader.js" + "?v=202612191100";
+      var loaderUrl = buildUrl + "/WebBuild.loader.js" + "?v=202612191606";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/WebBuild.data.unityweb" + "?v=202612191100",
-        frameworkUrl: buildUrl + "/WebBuild.framework.js.unityweb" + "?v=202612191100",
-        codeUrl: buildUrl + "/WebBuild.wasm.unityweb" + "?v=202612191100",
+        dataUrl: buildUrl + "/WebBuild.data.unityweb" + "?v=202612191606",
+        frameworkUrl: buildUrl + "/WebBuild.framework.js.unityweb" + "?v=202612191606",
+        codeUrl: buildUrl + "/WebBuild.wasm.unityweb" + "?v=202612191606",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Noraneko",
         productName: "YachoPrototype",
