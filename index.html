@@ -29,6 +29,9 @@
 #yl .yl-bar{width:180px;height:2px;background:rgba(58,49,39,.18);margin-top:14px;border-radius:1px;overflow:hidden}
 #yl .yl-bar>i{display:block;height:100%;width:100%;background:#3a3127;transform-origin:0 50%;transform:scaleX(0);transition:transform .3s}
 #yl .yl-note{font-size:12px;margin-top:8px;opacity:.7;letter-spacing:.15em}
+/* 読み込みが終わっても一度も操作が無いとき：「はじめる」の合図（ブラウザは操作の前に音を出せない） */
+#yl.yl-wait{cursor:pointer}#yl.yl-wait .yl-note{font-size:17px;opacity:1;margin-top:14px;padding:8px 22px;border:1px solid rgba(58,49,39,.45);border-radius:20px;animation:yl-pulse 1.6s ease-in-out infinite}
+@keyframes yl-pulse{0%,100%{opacity:1}50%{opacity:.45}}
 /* 1羽が出ている間（1.4秒）：さっと現れて、最後にふっと消える。10羽で1周 14秒 */
 @keyframes yl-show{0%{opacity:0;transform:scale(.9)}0.9%{opacity:1;transform:scale(1)}9.3%{opacity:1;transform:scale(1)}10%{opacity:0;transform:scale(1)}100%{opacity:0}}
 /* スズメ：ちょんちょんと2回はねて、地面をつつく */
@@ -245,13 +248,23 @@
   document.getElementById('yl-note').textContent=lang==='ja'?'読み込み中':lang==='zh'?'加载中':'Loading';
   // 毎回ちがう鳥から始める（10羽のどれか）
   root.style.setProperty('--off',(Math.floor(Math.random()*10)*1.4)+'s');
-  var bar=root.querySelector('.yl-bar>i'), shown=0;
+  var bar=root.querySelector('.yl-bar>i'), shown=0, waiting=false;
+  // ページを一度でも操作したか（読み込み中に押した場合も数える。ブラウザはこれが無いと音を出さない）
+  var gestured=function(){ return !!window.yachoGestured || !!(navigator.userActivation && navigator.userActivation.hasBeenActive); };
+  var hide=function(){ waiting=false; root.classList.remove('yl-wait'); root.classList.add('yl-out'); hideT=setTimeout(function(){ root.style.display='none'; },600); };
+  var onGesture=function(){ window.yachoGestured=true; if(window.yachoAudioResume) window.yachoAudioResume(); if(waiting) hide(); };
+  ['pointerdown','mousedown','touchstart','touchend','keydown','click'].forEach(function(n){ document.addEventListener(n,onGesture,true); });
   window.yachoLoader={
     progress:function(p){ if(p>shown){ shown=p; bar.style.transform='scaleX('+Math.min(1,p)+')'; } },
-    done:function(){ bar.style.transform='scaleX(1)'; root.classList.add('yl-out'); hideT=setTimeout(function(){ root.style.display='none'; },600); },
+    // 読み込みが終わった：もう操作があれば、そのままタイトルへ。無ければ「はじめる」の合図を出して待つ（押すと BGM が最初から鳴る）
+    done:function(){ bar.style.transform='scaleX(1)';
+      if(gestured()){ hide(); return; }
+      waiting=true; bar.parentNode.style.visibility='hidden'; root.classList.add('yl-wait');
+      document.getElementById('yl-note').textContent=lang==='ja'?'クリック・タップ・キーではじめる':lang==='zh'?'点击、轻触或按任意键开始':'Click, tap or press a key to start'; },
     // ゲームの途中の読み込み（フィールドの移動で鳥のデータを待つ間）にも同じ画面を出す（12-19。GameHUD.Travel → YachoLoader.jslib）
     show:function(){ clearTimeout(hideT); root.style.setProperty('--off',(Math.floor(Math.random()*10)*1.4)+'s'); root.style.display='flex';
-      bar.parentNode.style.visibility='hidden'; void root.offsetWidth; root.classList.remove('yl-out'); }
+      bar.parentNode.style.visibility='hidden'; root.classList.remove('yl-wait'); waiting=false; document.getElementById('yl-note').textContent=lang==='ja'?'読み込み中':lang==='zh'?'加载中':'Loading';
+      void root.offsetWidth; root.classList.remove('yl-out'); }
   };
   var hideT=0;
 })();
@@ -301,12 +314,12 @@
       }
 
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/WebBuild.loader.js" + "?v=202612191606";
+      var loaderUrl = buildUrl + "/WebBuild.loader.js" + "?v=202612200943";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/WebBuild.data.unityweb" + "?v=202612191606",
-        frameworkUrl: buildUrl + "/WebBuild.framework.js.unityweb" + "?v=202612191606",
-        codeUrl: buildUrl + "/WebBuild.wasm.unityweb" + "?v=202612191606",
+        dataUrl: buildUrl + "/WebBuild.data.unityweb" + "?v=202612200943",
+        frameworkUrl: buildUrl + "/WebBuild.framework.js.unityweb" + "?v=202612200943",
+        codeUrl: buildUrl + "/WebBuild.wasm.unityweb" + "?v=202612200943",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Noraneko",
         productName: "YachoPrototype",
